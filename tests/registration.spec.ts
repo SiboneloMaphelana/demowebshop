@@ -1,34 +1,24 @@
 import { test, expect } from '@playwright/test';
+import { AuthPage } from '../pages/auth.page';
+import { faker } from '@faker-js/faker';
 
-test('test', async ({ page }) => {
-  await page.goto('https://demowebshop.tricentis.com/');
-  await page.getByRole('link', { name: 'Register' }).click();
-  await page.getByRole('textbox', { name: 'First name:' }).click();
-  await page.getByRole('textbox', { name: 'First name:' }).press('CapsLock');
-  await page.getByRole('textbox', { name: 'First name:' }).fill('L');
-  await page.getByRole('textbox', { name: 'First name:' }).press('CapsLock');
-  await page.getByRole('textbox', { name: 'First name:' }).fill('Lebo');
-  await page.getByRole('textbox', { name: 'Last name:' }).click();
-  await page.getByRole('textbox', { name: 'Last name:' }).press('CapsLock');
-  await page.getByRole('textbox', { name: 'Last name:' }).fill('M');
-  await page.getByRole('textbox', { name: 'Last name:' }).press('CapsLock');
-  await page.getByRole('textbox', { name: 'Last name:' }).fill('Matheba');
-  await page.getByRole('textbox', { name: 'Email:' }).click();
-  await page.getByRole('textbox', { name: 'Email:' }).fill('matheba1@gmail.com');
-  await page.getByRole('textbox', { name: 'Password:', exact: true }).click();
-  await page.getByRole('textbox', { name: 'Password:', exact: true }).press('CapsLock');
-  await page.getByRole('textbox', { name: 'Password:', exact: true }).fill('M');
-  await page.getByRole('textbox', { name: 'Password:', exact: true }).press('CapsLock');
-  await page.getByRole('textbox', { name: 'Password:', exact: true }).fill('Matheba');
-  await page.getByRole('textbox', { name: 'Confirm password:' }).click();
-  await page.getByRole('textbox', { name: 'Confirm password:' }).press('CapsLock');
-  await page.getByRole('textbox', { name: 'Confirm password:' }).fill('M');
-  await page.getByRole('textbox', { name: 'Confirm password:' }).press('CapsLock');
-  await page.getByRole('textbox', { name: 'Confirm password:' }).fill('Matheba');
-  await page.getByRole('button', { name: 'Register' }).click();
+
+test('Verify successful user registration', async ({ page }) => {
+  const personalInfo = {
+    firstName: faker.person.fullName(),
+    lastName: faker.person.lastName(),
+    email: faker.internet.email(),
+    password: faker.internet.password()
+  };
+  await page.goto('');
+  const authPage = new AuthPage(page);
+  await authPage.clickRegisterLink();
+  await authPage.fillRegistrationForm(personalInfo.firstName, personalInfo.lastName, personalInfo.email, personalInfo.password, personalInfo.password);
+  await authPage.clickRegisterButton();
   await expect(page.getByText('Your registration completed')).toHaveText('Your registration completed');
+  await expect(page.getByText('Your registration completed')).toBeVisible(); 
   await expect(page.getByRole('link', { name: 'Log out' })).toHaveText('Log out');
   await expect(page.getByRole('link', { name: 'Register'})).not.toBeVisible();
   await expect(page.getByRole('link', { name: 'Log in'})).not.toBeVisible();
-  await expect(page.getByRole('link', { name: 'matheba1@gmail.com', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: personalInfo.email , exact: true })).toBeVisible();
 });
