@@ -12,7 +12,10 @@ export class AuthPage {
     readonly emailInput: Locator;
     readonly passwordInput: Locator;
     readonly confirmPasswordInput: Locator;
-    readonly genderRadioButton: Locator;
+    readonly maleOption: Locator;
+    readonly femaleOption: Locator
+    readonly fieldValidationError: Locator;
+
 
     constructor(page: Page) {
         this.page = page;
@@ -25,7 +28,9 @@ export class AuthPage {
         this.emailInput = page.getByRole('textbox', { name: 'Email:' });
         this.passwordInput = page.getByRole('textbox', { name: 'Password:', exact: true });
         this.confirmPasswordInput = page.getByRole('textbox', { name: 'Confirm password:' });
-        this.genderRadioButton = page.getByRole('radio', { name: 'Male' });
+        this.maleOption = page.getByRole('radio', { name: 'Male' });
+        this.femaleOption = page.getByRole("radio", { name: "Female" });
+        this.fieldValidationError = page.locator(".field-validation-error");
     };
 
     async clickRegisterLink() {
@@ -42,5 +47,9 @@ export class AuthPage {
 
     async clickRegisterButton() {
         await this.registerButton.click();
+    }
+
+    getRequiredFieldError(input: string): string {
+        return `${input} is required.`;
     }
 }
