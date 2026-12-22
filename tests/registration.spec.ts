@@ -1,13 +1,18 @@
 import { test, expect } from "@playwright/test";
 import { AuthPage } from "../pages/auth.page";
 import { faker } from "@faker-js/faker";
+import {
+  readRegisteredUsers,
+  saveRegisteredUser,
+} from "../utils/user-storage";
+
 
 test("Verify successful user registration", async ({ page }) => {
   const personalInfo = {
     firstName: faker.person.fullName(),
     lastName: faker.person.lastName(),
     email: faker.internet.email(),
-    password: faker.internet.password(),
+    password: faker.internet.password({ length: 10 }),
   };
   await page.goto("");
   const authPage = new AuthPage(page);
@@ -35,6 +40,8 @@ test("Verify successful user registration", async ({ page }) => {
   await expect(
     page.getByRole("link", { name: personalInfo.email, exact: true }),
   ).toBeVisible();
+  await saveRegisteredUser(personalInfo);
+  await expect(await readRegisteredUsers()).toContainEqual(personalInfo);
 });
 
 test("Verify registration with existing email", async ({ page }) => {
