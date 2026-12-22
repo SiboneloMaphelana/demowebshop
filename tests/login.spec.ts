@@ -1,14 +1,17 @@
 import { test, expect } from "@playwright/test";
 import { AuthPage } from "../pages/auth.page";
 import { NavigationPage } from "../pages/navigation.page";
-import { readRegisteredUsers } from "../utils/user-storage";
+import {
+  readLoginTestData,
+  readRegisteredUsers,
+  REGISTERED_EMAIL_PLACEHOLDER,
+  REGISTERED_PASSWORD_PLACEHOLDER,
+} from "../utils/user-storage";
 
-test.afterEach(async ({ page }) => {
-  const navigationPage = new NavigationPage(page);
-  await navigationPage.logoutIfLoggedIn();
-});
+const loginFailureMessage =
+  "Login was unsuccessful. Please correct the errors and try again.";
 
-test("Verify existing user can successfully login", async ({ page }) => {
+async function getLatestRegisteredUser() {
   const users = await readRegisteredUsers();
   const user = users[users.length - 1];
   if (!user) {
@@ -16,7 +19,16 @@ test("Verify existing user can successfully login", async ({ page }) => {
       "No registered users found. Run the successful registration test first.",
     );
   }
+  return user;
+}
 
+test.afterEach(async ({ page }) => {
+  const navigationPage = new NavigationPage(page);
+  await navigationPage.logoutIfLoggedIn();
+});
+
+test("Verify existing user can successfully login", async ({ page }) => {
+  const user = await getLatestRegisteredUser();
   await page.goto("");
   const navigationPage = new NavigationPage(page);
   const authPage = new AuthPage(page);
@@ -29,21 +41,34 @@ test("Verify existing user can successfully login", async ({ page }) => {
   await expect(navigationPage.logoutLink).toBeVisible();
 });
 
-test("Verify incorrect email and password return a login error", async ({
+test("Verify login errors for invalid or empty credentials", async ({
   page,
 }) => {
-  await page.goto("");
+  const user = await getLatestRegisteredUser();
+  const scenarios = await readLoginTestData();
   const navigationPage = new NavigationPage(page);
   const authPage = new AuthPage(page);
-  await navigationPage.clickLoginLink();
-  await authPage.emailInput.fill("invalid-user-123456@example.com");
-  await authPage.passwordInput.fill("incorrect-password");
-  await authPage.clickLoginButton();
 
-  await expect(authPage.loginValidationError).toContainText(
-    "Login was unsuccessful. Please correct the errors and try again.",
-  );
-  await expect(authPage.loginValidationError).toContainText(
-    "No customer account found",
-  );
+  for (const scenario of scenarios) {
+    await test.step(scenario.name, async () => {
+      const email =
+        scenario.email === REGISTERED_EMAIL_PLACEHOLDER
+          ? user.email
+          : scenario.email;
+      const password =
+        scenario.password === REGISTERED_PASSWORD_PLACEHOLDER
+          ? user.password
+          : scenario.password;
+
+      await page.goto("");
+      await navigationPage.clickLoginLink();
+      await authPage.emailInput.fill(email);
+      await authPage.passwordInput.fill(password);
+      await authPage.clickLoginButton();
+
+      await expect(authPage.loginValidationError).toContainText(
+        loginFailureMessage,
+      );
+    });
+  }
 });
