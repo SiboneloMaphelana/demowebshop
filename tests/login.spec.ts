@@ -1,6 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { AuthPage } from "../pages/auth.page";
+import { NavigationPage } from "../pages/navigation.page";
 import { readRegisteredUsers } from "../utils/user-storage";
+
+test.afterEach(async ({ page }) => {
+  const navigationPage = new NavigationPage(page);
+  await navigationPage.logoutIfLoggedIn();
+});
 
 test("Verify existing user can successfully login", async ({ page }) => {
   const users = await readRegisteredUsers();
@@ -12,32 +18,32 @@ test("Verify existing user can successfully login", async ({ page }) => {
   }
 
   await page.goto("");
+  const navigationPage = new NavigationPage(page);
   const authPage = new AuthPage(page);
-  await authPage.loginLink.click();
+  await navigationPage.clickLoginLink();
   await authPage.emailInput.fill(user.email);
   await authPage.passwordInput.fill(user.password);
-  await authPage.loginButton.click();
+  await authPage.clickLoginButton();
 
-  await expect(
-    page.getByRole("link", { name: user.email, exact: true }),
-  ).toBeVisible();
-  await expect(page.getByRole("link", { name: "Log out" })).toBeVisible();
+  await expect(navigationPage.getAccountLink(user.email)).toBeVisible();
+  await expect(navigationPage.logoutLink).toBeVisible();
 });
 
 test("Verify incorrect email and password return a login error", async ({
   page,
 }) => {
   await page.goto("");
+  const navigationPage = new NavigationPage(page);
   const authPage = new AuthPage(page);
-  await authPage.loginLink.click();
+  await navigationPage.clickLoginLink();
   await authPage.emailInput.fill("invalid-user-123456@example.com");
   await authPage.passwordInput.fill("incorrect-password");
-  await authPage.loginButton.click();
+  await authPage.clickLoginButton();
 
-  await expect(page.locator(".validation-summary-errors")).toContainText(
+  await expect(authPage.loginValidationError).toContainText(
     "Login was unsuccessful. Please correct the errors and try again.",
   );
-  await expect(page.locator(".validation-summary-errors")).toContainText(
+  await expect(authPage.loginValidationError).toContainText(
     "No customer account found",
   );
 });

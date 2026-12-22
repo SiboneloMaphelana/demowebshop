@@ -1,11 +1,16 @@
 import { test, expect } from "@playwright/test";
 import { AuthPage } from "../pages/auth.page";
+import { NavigationPage } from "../pages/navigation.page";
 import { faker } from "@faker-js/faker";
 import {
   readRegisteredUsers,
   saveRegisteredUser,
 } from "../utils/user-storage";
 
+test.afterEach(async ({ page }) => {
+  const navigationPage = new NavigationPage(page);
+  await navigationPage.logoutIfLoggedIn();
+});
 
 test("Verify successful user registration", async ({ page }) => {
   const personalInfo = {
@@ -15,8 +20,9 @@ test("Verify successful user registration", async ({ page }) => {
     password: faker.internet.password({ length: 10 }),
   };
   await page.goto("");
+  const navigationPage = new NavigationPage(page);
   const authPage = new AuthPage(page);
-  await authPage.clickRegisterLink();
+  await navigationPage.clickRegisterLink();
   await test.step("Fill registration form and submit", async () => {
     await authPage.fillRegistrationForm(
       personalInfo.firstName,
@@ -32,14 +38,10 @@ test("Verify successful user registration", async ({ page }) => {
   );
   await expect(page.getByText("Your registration completed")).toBeVisible();
   await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Log out" })).toHaveText(
-    "Log out",
-  );
-  await expect(page.getByRole("link", { name: "Register" })).not.toBeVisible();
-  await expect(page.getByRole("link", { name: "Log in" })).not.toBeVisible();
-  await expect(
-    page.getByRole("link", { name: personalInfo.email, exact: true }),
-  ).toBeVisible();
+  await expect(navigationPage.logoutLink).toHaveText("Log out");
+  await expect(navigationPage.registerLink).not.toBeVisible();
+  await expect(navigationPage.loginLink).not.toBeVisible();
+  await expect(navigationPage.getAccountLink(personalInfo.email)).toBeVisible();
   await saveRegisteredUser(personalInfo);
   await expect(await readRegisteredUsers()).toContainEqual(personalInfo);
 });
@@ -54,8 +56,9 @@ test("Verify registration with existing email", async ({ page }) => {
   };
 
   await page.goto("");
+  const navigationPage = new NavigationPage(page);
   const authPage = new AuthPage(page);
-  await authPage.clickRegisterLink();
+  await navigationPage.clickRegisterLink();
   await test.step("Fill registration form and submit", async () => {
     await authPage.fillRegistrationForm(
       personalInfo.firstName,
@@ -76,9 +79,9 @@ test("Verify registration with existing email", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Continue" }),
   ).not.toBeVisible();
-  await expect(page.getByRole("link", { name: "Log out" })).not.toBeVisible();
-  await expect(page.getByRole("link", { name: "Register" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
+  await expect(navigationPage.logoutLink).not.toBeVisible();
+  await expect(navigationPage.registerLink).toBeVisible();
+  await expect(navigationPage.loginLink).toBeVisible();
 });
 
 test("Verify registration with mismatched passwords", async ({ page }) => {
@@ -91,8 +94,9 @@ test("Verify registration with mismatched passwords", async ({ page }) => {
   };
 
   await page.goto("");
+  const navigationPage = new NavigationPage(page);
   const authPage = new AuthPage(page);
-  await authPage.clickRegisterLink();
+  await navigationPage.clickRegisterLink();
   await authPage.fillRegistrationForm(
     personalInfo.firstName,
     personalInfo.lastName,
@@ -116,8 +120,9 @@ test("Verify that a min length of 6 characters is enforced for passwords", async
   };
 
   await page.goto("");
+  const navigationPage = new NavigationPage(page);
   const authPage = new AuthPage(page);
-  await authPage.clickRegisterLink();
+  await navigationPage.clickRegisterLink();
   await authPage.fillRegistrationForm(
     personalInfo.firstName,
     personalInfo.lastName,
@@ -142,8 +147,9 @@ test("Verify registration with missing required fields", async ({ page }) => {
   };
 
   await page.goto("");
+  const navigationPage = new NavigationPage(page);
   const authPage = new AuthPage(page);
-  await authPage.clickRegisterLink();
+  await navigationPage.clickRegisterLink();
   await test.step("Submit registration form with empty fields", async () => {
     await authPage.fillRegistrationForm(
       personalInfo.firstName,

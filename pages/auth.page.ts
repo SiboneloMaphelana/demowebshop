@@ -2,9 +2,7 @@ import { Locator, Page } from '@playwright/test';
 
 export class AuthPage {
     readonly page: Page;
-    readonly registerLink: Locator;
     readonly registerButton: Locator;
-    readonly loginLink: Locator;
     readonly loginButton: Locator;
     readonly loginValidationError: Locator;
 
@@ -20,9 +18,7 @@ export class AuthPage {
 
     constructor(page: Page) {
         this.page = page;
-        this.registerLink = page.getByRole('link', { name: 'Register' });
         this.registerButton = page.getByRole('button', { name: 'Register' });
-        this.loginLink = page.getByRole('link', { name: 'Log in' });
         this.loginButton = page.getByRole('button', { name: 'Log in' });
         this.loginValidationError = page.locator(".validation-summary-errors");
         this.firstNameInput = page.getByRole('textbox', { name: 'First name:' });
@@ -35,10 +31,6 @@ export class AuthPage {
         this.fieldValidationError = page.locator(".field-validation-error");
     };
 
-    async clickRegisterLink() {
-        await this.registerLink.click();
-    };
-
     async fillRegistrationForm(firstName: string, lastName: string, email: string, password: string, confirmPassword: string) {
         await this.firstNameInput.fill(firstName);
         await this.lastNameInput.fill(lastName);
@@ -49,6 +41,10 @@ export class AuthPage {
 
     async clickRegisterButton() {
         await this.registerButton.click();
+    }
+
+    async clickLoginButton() {
+        await this.loginButton.click();
     }
 
     getRequiredFieldError(input: string): string {
