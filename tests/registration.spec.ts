@@ -74,6 +74,57 @@ test("Verify registration with existing email", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
 });
 
+test("Verify registration with mismatched passwords", async ({ page }) => {
+  const personalInfo = {
+    firstName: faker.person.fullName(),
+    lastName: faker.person.lastName(),
+    email: faker.internet.email(),
+    password: faker.internet.password(),
+    confirmPassword: `${faker.internet.password()}`,
+  };
+
+  await page.goto("");
+  const authPage = new AuthPage(page);
+  await authPage.clickRegisterLink();
+  await authPage.fillRegistrationForm(
+    personalInfo.firstName,
+    personalInfo.lastName,
+    personalInfo.email,
+    personalInfo.password,
+    personalInfo.confirmPassword,
+  );
+  await authPage.clickRegisterButton();
+
+  await expect(authPage.fieldValidationError).toHaveText(
+    "The password and confirmation password do not match.",
+  );
+});
+
+test("Verify that a min length of 6 characters is enforced for passwords", async ({ page }) => {
+  const personalInfo = {
+    firstName: faker.person.fullName(),
+    lastName: faker.person.lastName(),
+    email: faker.internet.email(),
+    password: faker.internet.password({ length: 5}),
+  };
+
+  await page.goto("");
+  const authPage = new AuthPage(page);
+  await authPage.clickRegisterLink();
+  await authPage.fillRegistrationForm(
+    personalInfo.firstName,
+    personalInfo.lastName,
+    personalInfo.email,
+    personalInfo.password,
+    personalInfo.password,
+  );
+  
+  await expect(authPage.fieldValidationError).toHaveText(
+    "The password should have at least 6 characters.",
+  );
+  await expect(authPage.fieldValidationError).toBeVisible();
+});
+
 test("Verify registration with missing required fields", async ({ page }) => {
   const personalInfo = {
     firstName: "",
@@ -104,6 +155,8 @@ test("Verify registration with missing required fields", async ({ page }) => {
     { name: "Password", value: personalInfo.password },
     { name: "Password", value: personalInfo.confirmPassword },
   ];
+
+  //* Checks if field is empty and if empty return the error message
   await expect(authPage.fieldValidationError).toHaveText(
     requiredFields
       .filter(({ value }) => value.trim() === "")

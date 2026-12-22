@@ -52,4 +52,6 @@ export class AuthPage {
     getRequiredFieldError(input: string): string {
         return `${input} is required.`;
     }
+
+   
 }
