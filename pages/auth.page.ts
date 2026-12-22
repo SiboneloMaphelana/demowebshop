@@ -6,6 +6,7 @@ export class AuthPage {
     readonly registerButton: Locator;
     readonly loginLink: Locator;
     readonly loginButton: Locator;
+    readonly loginValidationError: Locator;
 
     readonly firstNameInput: Locator;
     readonly lastNameInput: Locator;
@@ -23,6 +24,7 @@ export class AuthPage {
         this.registerButton = page.getByRole('button', { name: 'Register' });
         this.loginLink = page.getByRole('link', { name: 'Log in' });
         this.loginButton = page.getByRole('button', { name: 'Log in' });
+        this.loginValidationError = page.locator(".validation-summary-errors");
         this.firstNameInput = page.getByRole('textbox', { name: 'First name:' });
         this.lastNameInput = page.getByRole('textbox', { name: 'Last name:' });
         this.emailInput = page.getByRole('textbox', { name: 'Email:' });
