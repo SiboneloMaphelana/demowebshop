@@ -12,7 +12,7 @@ test.afterEach(async ({ page }) => {
   await navigationPage.logoutIfLoggedIn();
 });
 
-test("Verify successful user registration", async ({ page }) => {
+test("REG001 - Verify successful user registration", async ({ page }) => {
   const personalInfo = {
     firstName: faker.person.fullName(),
     lastName: faker.person.lastName(),
@@ -46,7 +46,7 @@ test("Verify successful user registration", async ({ page }) => {
   await expect(await readRegisteredUsers()).toContainEqual(personalInfo);
 });
 
-test("Verify registration with existing email", async ({ page }) => {
+test("REG002 - Verify registration with existing email", async ({ page }) => {
   const existingEmail = "l23@gmail.com";
   const personalInfo = {
     firstName: faker.person.fullName(),
@@ -84,7 +84,7 @@ test("Verify registration with existing email", async ({ page }) => {
   await expect(navigationPage.loginLink).toBeVisible();
 });
 
-test("Verify registration with mismatched passwords", async ({ page }) => {
+test("REG003 - Verify registration with mismatched passwords", async ({ page }) => {
   const personalInfo = {
     firstName: faker.person.fullName(),
     lastName: faker.person.lastName(),
@@ -111,7 +111,7 @@ test("Verify registration with mismatched passwords", async ({ page }) => {
   );
 });
 
-test("Verify that a min length of 6 characters is enforced for passwords", async ({ page }) => {
+test("REG004 - Verify that a min length of 6 characters is enforced for passwords", async ({ page }) => {
   const personalInfo = {
     firstName: faker.person.fullName(),
     lastName: faker.person.lastName(),
@@ -137,7 +137,7 @@ test("Verify that a min length of 6 characters is enforced for passwords", async
   await expect(authPage.fieldValidationError).toBeVisible();
 });
 
-test("Verify registration with missing required fields", async ({ page }) => {
+test("REG005 - Verify registration with missing required fields", async ({ page }) => {
   const personalInfo = {
     firstName: "",
     lastName: "",

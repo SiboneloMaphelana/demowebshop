@@ -27,7 +27,7 @@ test.afterEach(async ({ page }) => {
   await navigationPage.logoutIfLoggedIn();
 });
 
-test("Verify existing user can successfully login", async ({ page }) => {
+test("LOG001 - Verify existing user can successfully login", async ({ page }) => {
   const user = await getLatestRegisteredUser();
   await page.goto("");
   const navigationPage = new NavigationPage(page);
@@ -41,7 +41,7 @@ test("Verify existing user can successfully login", async ({ page }) => {
   await expect(navigationPage.logoutLink).toBeVisible();
 });
 
-test("Verify login errors for invalid or empty credentials", async ({
+test("LOG002 - Verify login errors for invalid or empty credentials", async ({
   page,
 }) => {
   const user = await getLatestRegisteredUser();
