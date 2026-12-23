@@ -11,7 +11,7 @@ import {
 const loginFailureMessage =
   "Login was unsuccessful. Please correct the errors and try again.";
 
-async function getLatestRegisteredUser() {
+async function getLatestRegisteredUser() { 
   const users = await readRegisteredUsers();
   const user = users[users.length - 1];
   if (!user) {
