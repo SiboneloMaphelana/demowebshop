@@ -1,12 +1,12 @@
 import { test, expect } from "@playwright/test";
-import { AuthPage } from "../pages/auth.page";
-import { NavigationPage } from "../pages/navigation.page";
+import { AuthPage } from "../../pages/auth.page";
+import { NavigationPage } from "../../pages/navigation.page";
 import {
   readLoginTestData,
   readRegisteredUsers,
   REGISTERED_EMAIL_PLACEHOLDER,
   REGISTERED_PASSWORD_PLACEHOLDER,
-} from "../utils/user-storage";
+} from "../../utils/user-storage";
 
 const loginFailureMessage =
   "Login was unsuccessful. Please correct the errors and try again.";

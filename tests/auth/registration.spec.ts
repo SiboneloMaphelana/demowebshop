@@ -1,11 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { AuthPage } from "../pages/auth.page";
-import { NavigationPage } from "../pages/navigation.page";
+import { AuthPage } from "../../pages/auth.page";
+import { NavigationPage } from "../../pages/navigation.page";
 import { faker } from "@faker-js/faker";
 import {
   readRegisteredUsers,
   saveRegisteredUser,
-} from "../utils/user-storage";
+} from "../../utils/user-storage";
 
 test.afterEach(async ({ page }) => {
   const navigationPage = new NavigationPage(page);
